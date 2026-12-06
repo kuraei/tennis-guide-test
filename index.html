@@ -358,7 +358,7 @@ footer{background:#f1f5f2;padding:20px;text-align:center;color:var(--muted);font
     document.addEventListener('click', function (event) {
       const target = event.target;
       const link = target && target.closest ? target.closest('a[href^="#"]') : null;
-      if (!link) return;
+      if (!link || link.id === 'cityButton') return;
       const id = link.getAttribute('href').slice(1);
       if (id === 'top' || pages.some(function (page) { return page.id === id; })) {
         event.preventDefault();
