@@ -499,8 +499,11 @@ footer{background:#f1f5f2;padding:20px;text-align:center;color:var(--muted);font
       const id = link.getAttribute('href').slice(1);
       if (id === 'top' || pages.some(function (page) { return page.id === id; })) {
         event.preventDefault();
-        if (window.location.hash !== '#' + id) window.history.pushState(null, '', '#' + id);
-        showPage(id);
+        if (window.location.hash !== '#' + id) {
+          window.location.hash = id;
+        } else {
+          showPage(id);
+        }
       }
     });
 
@@ -520,8 +523,11 @@ footer{background:#f1f5f2;padding:20px;text-align:center;color:var(--muted);font
           return;
         }
         event.preventDefault();
-        if (window.location.hash !== '#' + id) window.history.pushState(null, '', '#' + id);
-        showPage(id);
+        if (window.location.hash !== '#' + id) {
+          window.location.hash = id;
+        } else {
+          showPage(id);
+        }
       });
     }
     currentPage();
