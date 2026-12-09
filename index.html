@@ -22,7 +22,7 @@ main{padding:20px}.section{margin-bottom:26px}.section-title{font-size:18px;font
 .feature{background:#f0f6f1;border-radius:13px;padding:15px}.feature h3{margin:0 0 6px;font-size:15px}.feature p{margin:0;color:#526259;font-size:12px}
 .note{font-size:11px;color:var(--muted);margin-top:9px}
 footer{background:#f1f5f2;padding:20px;text-align:center;color:var(--muted);font-size:11px}
-.page{display:none}.home{display:block}body:has(section.page:target) section.home{display:none!important}section.page:target{display:block!important}
+.page{display:none}.home{display:block}section[hidden]{display:none!important}
 .back{display:inline-block;color:var(--green);font-weight:700;font-size:13px;margin:4px 0 15px}
 .pagehead{background:var(--green);color:white;padding:20px}.pagehead h1{margin:5px 0;font-size:24px}.pagehead p{margin:0;color:#e0eee5;font-size:12px}
 .city-intro{padding:18px 20px 4px}.city-intro p{font-size:13px;color:var(--muted);margin:5px 0}
@@ -525,77 +525,75 @@ footer{background:#f1f5f2;padding:20px;text-align:center;color:var(--muted);font
 
 <script>
 (function () {
-  function init() {
-    const home = document.getElementById('top');
-    const pages = Array.from(document.querySelectorAll('section.page'));
+  const home = document.getElementById('top');
+  const pages = Array.from(document.querySelectorAll('section.page'));
 
-    function showPage(id) {
-      const target = document.getElementById(id);
-      const targetPage = pages.find(function (page) {
-        return page.id === id || (target && page.contains(target));
-      });
-      const showHome = id === 'top' || !targetPage;
-      if (home) home.style.display = showHome ? 'block' : 'none';
-      pages.forEach(function (page) {
-        page.style.display = (!showHome && page === targetPage) ? 'block' : 'none';
-      });
-      if (showHome) {
-        window.scrollTo(0, 0);
-      } else if (target && target !== targetPage) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } else {
-        window.scrollTo(0, 0);
-      }
-    }
+  function showPage(id) {
+    const target = document.getElementById(id);
+    const targetPage = pages.find(function (page) {
+      return page.id === id || (target && page.contains(target));
+    });
+    const showHome = id === 'top' || !targetPage;
 
-    function currentPage() {
-      showPage((window.location.hash || '#top').slice(1));
-    }
-
-    document.addEventListener('click', function (event) {
-      const clicked = event.target;
-      const link = clicked && clicked.closest ? clicked.closest('a[href^="#"]') : null;
-      if (!link || link.id === 'cityButton') return;
-      const id = link.getAttribute('href').slice(1);
-      const target = document.getElementById(id);
-      if (id === 'top' || target) {
-        event.preventDefault();
-        if (window.location.hash !== '#' + id) {
-          window.location.hash = id;
-        }
-        // Safariでhashchangeの反映が遅れる場合に備え、画面切替も即時実行
-        showPage(id);
-      }
+    if (home) home.hidden = !showHome;
+    pages.forEach(function (page) {
+      page.hidden = showHome || page !== targetPage;
     });
 
-    window.addEventListener('hashchange', currentPage);
-    window.addEventListener('popstate', currentPage);
-
-    const select = document.getElementById('city');
-    const button = document.getElementById('cityButton');
-    if (select && button) {
-      select.addEventListener('change', function () {
-        button.textContent = select.value ? '施設一覧を見る　›' : '市町村を選んでください';
-      });
-      button.addEventListener('click', function (event) {
-        const id = select.value;
-        if (!id || !pages.some(function (page) { return page.id === id; })) {
-          event.preventDefault();
-          return;
-        }
-        event.preventDefault();
-        if (window.location.hash !== '#' + id) {
-          window.location.hash = id;
-        } else {
-          showPage(id);
-        }
-      });
+    if (showHome) {
+      window.scrollTo(0, 0);
+    } else if (target && target !== targetPage) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      window.scrollTo(0, 0);
     }
-    currentPage();
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  function navigateTo(id) {
+    if (!id) return false;
+    showPage(id);
+    const nextHash = '#' + id;
+    if (window.location.hash !== nextHash) {
+      window.location.hash = id;
+    }
+    return false;
+  }
+
+  // インラインonclickからも呼べるように公開
+  window.showTennisGuidePage = navigateTo;
+
+  function currentPage() {
+    showPage((window.location.hash || '#top').slice(1));
+  }
+
+  // iPhone Safariでもリンク操作を確実に拾うため、キャプチャ段階で処理
+  document.addEventListener('click', function (event) {
+    const clicked = event.target;
+    const link = clicked && clicked.closest ? clicked.closest('a[href^="#"]') : null;
+    if (!link) return;
+    const id = link.getAttribute('href').slice(1);
+    if (id && (id === 'top' || document.getElementById(id))) {
+      event.preventDefault();
+      navigateTo(id);
+    }
+  }, true);
+
+  window.onhashchange = currentPage;
+  window.onpopstate = currentPage;
+
+  const select = document.getElementById('city');
+  const button = document.getElementById('cityButton');
+  if (select && button) {
+    select.addEventListener('change', function () {
+      button.textContent = select.value ? '施設一覧を見る　›' : '市町村を選んでください';
+    });
+    button.addEventListener('click', function (event) {
+      event.preventDefault();
+      navigateTo(select.value);
+    });
+  }
+
+  currentPage();
 })();
 </script>
 </body>
