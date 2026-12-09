@@ -562,9 +562,9 @@ footer{background:#f1f5f2;padding:20px;text-align:center;color:var(--muted);font
         event.preventDefault();
         if (window.location.hash !== '#' + id) {
           window.location.hash = id;
-        } else {
-          showPage(id);
         }
+        // Safariでhashchangeの反映が遅れる場合に備え、画面切替も即時実行
+        showPage(id);
       }
     });
 
