@@ -1066,7 +1066,11 @@ footer{background:#f1f5f2;padding:20px;text-align:center;color:var(--muted);font
       if (/無料/.test(text) && /円|有料|以降/.test(text)) cost = 'paid';
       const page = facility.closest('.page');
       let area = page ? page.id : '';
-      if (area === 'yodogawa') area = 'yodogawa';
+      if (area === 'yodogawa') {
+        // ユーザー確認情報：淀川河川公園のテニス利用施設は無料駐車場を利用可能
+        status = 'available';
+        cost = 'free';
+      }
       records.push({ name: name, detail: detail || '駐車場情報は未掲載', fee: feeText, status: status, cost: cost, area: area, href: '#' + facility.id });
     });
     return records;
