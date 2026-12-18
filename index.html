@@ -16,7 +16,7 @@ header{background:var(--green);color:white;padding:18px 20px 22px}.brand{font-si
 main{padding:20px}.section{margin-bottom:26px}.section-title{font-size:18px;font-weight:800;margin:0 0 12px}.section-sub{font-size:12px;color:var(--muted);margin:-6px 0 12px}
 .searchbox{border:1px solid var(--line);border-radius:14px;padding:14px;background:white}.searchbox label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px}.searchbox select{width:100%;padding:12px;border:1px solid #d9e3dc;border-radius:9px;background:#fff;font-size:15px;color:var(--ink)}
 .btn{display:block;text-align:center;background:var(--green);color:white;border-radius:9px;padding:12px 14px;font-weight:700;font-size:14px;margin-top:10px}.btn.secondary{background:var(--mint);color:var(--green)}
-.quickgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.quick{border:1px solid var(--line);border-radius:12px;padding:14px;background:white;min-height:100px}.quick .ico{font-size:22px}.quick b{display:block;margin-top:6px;font-size:14px}.quick small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.quickgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.parking-controls{display:grid;gap:12px}.parking-controls label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}.parking-controls select,.parking-controls input{width:100%;padding:12px;border:1px solid #d9e3dc;border-radius:9px;background:#fff;font-size:15px;color:var(--ink)}.parking-result{border:1px solid var(--line);border-radius:12px;padding:13px;margin:10px 0;background:#fff}.parking-result h3{font-size:15px;margin:0 0 5px}.parking-result p{font-size:12px;color:var(--muted);margin:4px 0}.parking-result a{color:var(--green);font-weight:700}.parking-count{font-size:12px;color:var(--muted);margin:10px 0}.parking-tag{display:inline-block;border-radius:20px;background:var(--mint);color:var(--green);font-size:10px;font-weight:700;padding:3px 8px;margin-bottom:6px}.parking-empty{padding:18px;text-align:center;color:var(--muted);font-size:13px}.quick{border:1px solid var(--line);border-radius:12px;padding:14px;background:white;min-height:100px}.quick .ico{font-size:22px}.quick b{display:block;margin-top:6px;font-size:14px}.quick small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
 .citygrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.city{border:1px solid var(--line);border-radius:9px;padding:11px 12px;font-size:13px;font-weight:650;background:#fff;display:flex;justify-content:space-between}.city:after{content:"›";color:var(--green);font-size:18px;line-height:1}
 .feature{background:#f0f6f1;border-radius:13px;padding:15px}.feature h3{margin:0 0 6px;font-size:15px}.feature p{margin:0;color:#526259;font-size:12px}
 .note{font-size:11px;color:var(--muted);margin-top:9px}
@@ -63,12 +63,12 @@ footer{background:#f1f5f2;padding:20px;text-align:center;color:var(--muted);font
       <section class="section">
         <h2 class="section-title">探し方</h2>
         <div class="quickgrid">
-          <div class="quick"><div class="ico">🚗</div><b>駐車場から探す</b><small>台数・無料／有料など</small></div>
+          <a class="quick" href="#parking-search"><div class="ico">🚗</div><b>駐車場から探す</b><small>台数・無料／有料など</small></a>
           <div class="quick"><div class="ico">🎾</div><b>コート種類から探す</b><small>オムニ・ハード・クレー</small></div>
           <div class="quick"><div class="ico">💴</div><b>料金から探す</b><small>利用料金・照明料金</small></div>
           <div class="quick"><div class="ico">🌙</div><b>ナイター施設</b><small>夜間利用できる施設</small></div>
         </div>
-        <p class="note">※検索機能は今後実装予定の試作表示です。</p>
+        <p class="note">※駐車場から探す機能を利用できます。</p>
       </section>
       <section class="section">
         <h2 class="section-title">大阪北部のエリア</h2>
@@ -931,6 +931,23 @@ footer{background:#f1f5f2;padding:20px;text-align:center;color:var(--muted);font
   <a class="toplink" href="#top">↑ トップページへ戻る</a><footer>テニスガイド｜大阪北部<br>掲載情報は変更される場合があります。利用前に公式情報をご確認ください。</footer>
 </section>
 
+
+<section class="page" id="parking-search">
+  <div class="pagehead"><div class="brand">🎾 テニスガイド</div><h1>🚗 駐車場から探す</h1><p>駐車場の条件からテニスコートを探せます。</p></div>
+  <div class="city-intro"><a class="back" href="#top">‹ トップページに戻る</a><p>掲載中の施設情報をもとに検索します。未確認の情報は未確認と表示します。</p></div>
+  <main>
+    <section class="section searchbox parking-controls">
+      <div><label for="parkingType">駐車場の条件</label><select id="parkingType"><option value="all">すべて</option><option value="available">駐車場あり</option><option value="free">無料駐車場あり</option><option value="paid">有料駐車場あり</option><option value="none">駐車場なし</option><option value="unknown">未確認</option></select></div>
+      <div><label for="parkingArea">エリア</label><select id="parkingArea"><option value="all">すべてのエリア</option><option value="ikeda">池田市</option><option value="minoh">箕面市</option><option value="toyonaka">豊中市</option><option value="suita">吹田市</option><option value="ibaraki">茨木市</option><option value="takatsuki">高槻市</option><option value="settsu">摂津市</option><option value="toyono">豊能町</option><option value="shimamoto">島本町</option><option value="yodogawa">淀川河川公園</option></select></div>
+      <div><label for="parkingKeyword">施設名で絞り込む</label><input id="parkingKeyword" type="search" placeholder="例：夫婦池、萩谷、淀川"></div>
+    </section>
+    <p class="parking-count" id="parkingCount" aria-live="polite"></p>
+    <div id="parkingResults"></div>
+    <p class="note">※掲載情報に基づく検索です。駐車台数・料金・利用条件は変更される場合があります。利用前に施設の公式案内をご確認ください。</p>
+  </main>
+  <a class="toplink" href="#top">↑ トップページへ戻る</a><footer>テニスガイド｜大阪北部</footer>
+</section>
+
 </div>
 
 
@@ -1005,6 +1022,101 @@ footer{background:#f1f5f2;padding:20px;text-align:center;color:var(--muted);font
       navigateTo(select.value);
     });
   }
+
+
+  // 駐車場検索：各施設ページに掲載されている駐車場情報を読み取り、条件で絞り込む
+  const parkingType = document.getElementById('parkingType');
+  const parkingArea = document.getElementById('parkingArea');
+  const parkingKeyword = document.getElementById('parkingKeyword');
+  const parkingResults = document.getElementById('parkingResults');
+  const parkingCount = document.getElementById('parkingCount');
+
+  function buildParkingRecords() {
+    const records = [];
+    document.querySelectorAll('.page .facility, .page article.facility').forEach(function (facility) {
+      const heading = facility.querySelector('h2');
+      if (!heading) return;
+      const name = heading.textContent.trim();
+      if (name.includes('海老江')) return; // 長期間閉園中の施設は検索対象外
+      if (!facility.id) facility.id = 'parking-' + records.length;
+      const terms = Array.from(facility.querySelectorAll('dl.details dt')).map(function (dt) {
+        const dd = dt.nextElementSibling;
+        return { label: dt.textContent.trim(), value: dd ? dd.textContent.trim() : '' };
+      });
+      const parking = terms.find(function (item) { return item.label === '駐車場'; });
+      const fee = terms.find(function (item) { return item.label === '駐車料金'; });
+      const detail = parking ? parking.value : '';
+      const feeText = fee ? fee.value : '';
+      const text = (detail + ' ' + feeText).trim();
+      let status = 'unknown';
+      if (/未確認|確認できず|記載なし/.test(text) && !/駐車場あり/.test(text)) {
+        status = 'unknown';
+      } else if (/なし|ありません/.test(detail)) {
+        status = /利用するよう|駐車場を利用/.test(detail) ? 'nearby' : 'none';
+      } else if (detail || feeText) {
+        status = 'available';
+      }
+      let cost = 'unknown';
+      if (/無料/.test(text) && !/以降|以後|ごと|円/.test(text.replace(/無料/g,''))) cost = 'free';
+      if (/有料|[0-9０-９,，]+円|[0-9０-９]+分[^
+]{0,12}[0-9０-９]+円/.test(text)) cost = 'paid';
+      if (/無料/.test(text) && /円|有料|以降/.test(text)) cost = 'paid';
+      const page = facility.closest('.page');
+      let area = page ? page.id : '';
+      if (area === 'yodogawa') area = 'yodogawa';
+      records.push({ name: name, detail: detail || '駐車場情報は未掲載', fee: feeText, status: status, cost: cost, area: area, href: '#' + facility.id });
+    });
+    return records;
+  }
+
+  const parkingRecords = buildParkingRecords();
+  function renderParkingResults() {
+    if (!parkingResults || !parkingType || !parkingArea || !parkingKeyword) return;
+    const type = parkingType.value;
+    const area = parkingArea.value;
+    const keyword = parkingKeyword.value.trim().toLowerCase();
+    const filtered = parkingRecords.filter(function (item) {
+      const typeMatch = type === 'all' ||
+        (type === 'available' && (item.status === 'available' || item.status === 'nearby')) ||
+        (type === 'free' && item.cost === 'free') ||
+        (type === 'paid' && item.cost === 'paid') ||
+        (type === 'none' && item.status === 'none') ||
+        (type === 'unknown' && item.status === 'unknown');
+      const areaMatch = area === 'all' || item.area === area;
+      const keywordMatch = !keyword || item.name.toLowerCase().includes(keyword);
+      return typeMatch && areaMatch && keywordMatch;
+    });
+    parkingCount.textContent = filtered.length + '施設が見つかりました';
+    parkingResults.innerHTML = '';
+    if (!filtered.length) {
+      parkingResults.innerHTML = '<div class="parking-empty">条件に合う施設はありません。</div>';
+      return;
+    }
+    filtered.forEach(function (item) {
+      const card = document.createElement('article');
+      card.className = 'parking-result';
+      const tag = item.status === 'none' ? '駐車場なし' : item.status === 'unknown' ? '未確認' : item.cost === 'free' ? '無料駐車場' : item.cost === 'paid' ? '有料駐車場' : item.status === 'nearby' ? '近隣駐車場を案内' : '駐車場あり・料金未確認';
+      const h = document.createElement('h3');
+      h.textContent = item.name;
+      const badge = document.createElement('span');
+      badge.className = 'parking-tag';
+      badge.textContent = tag;
+      const p = document.createElement('p');
+      p.textContent = '駐車場：' + item.detail + (item.fee ? '／料金：' + item.fee : '');
+      const a = document.createElement('a');
+      a.href = item.href;
+      a.textContent = '施設の詳細を見る ›';
+      card.appendChild(badge);
+      card.appendChild(h);
+      card.appendChild(p);
+      card.appendChild(a);
+      parkingResults.appendChild(card);
+    });
+  }
+  if (parkingType) parkingType.addEventListener('change', renderParkingResults);
+  if (parkingArea) parkingArea.addEventListener('change', renderParkingResults);
+  if (parkingKeyword) parkingKeyword.addEventListener('input', renderParkingResults);
+  renderParkingResults();
 
   currentPage();
 })();
