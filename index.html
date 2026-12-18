@@ -1059,8 +1059,7 @@ footer{background:#f1f5f2;padding:20px;text-align:center;color:var(--muted);font
       }
       let cost = 'unknown';
       if (/無料/.test(text) && !/以降|以後|ごと|円/.test(text.replace(/無料/g,''))) cost = 'free';
-      if (/有料|[0-9０-９,，]+円|[0-9０-９]+分[^
-]{0,12}[0-9０-９]+円/.test(text)) cost = 'paid';
+      if (/有料|[0-9０-９,，]+円|[0-9０-９]+分[\s\S]{0,12}[0-9０-９]+円/.test(text)) cost = 'paid';
       if (/無料/.test(text) && /円|有料|以降/.test(text)) cost = 'paid';
       const page = facility.closest('.page');
       let area = page ? page.id : '';
