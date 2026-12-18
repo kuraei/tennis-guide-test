@@ -1050,10 +1050,13 @@ footer{background:#f1f5f2;padding:20px;text-align:center;color:var(--muted);font
       const feeText = fee ? fee.value : '';
       const text = (detail + ' ' + feeText).trim();
       let status = 'unknown';
-      if (/未確認|確認できず|記載なし/.test(text) && !/駐車場あり/.test(text)) {
-        status = 'unknown';
+      // 「駐車場あり」を最優先。台数・料金の「記載なし」は駐車場なしを意味しない
+      if (/駐車場あり/.test(detail)) {
+        status = 'available';
       } else if (/駐車場(?:は|が)?なし|駐車場はありません|駐車場がありません/.test(detail)) {
         status = /利用するよう|駐車場を利用/.test(detail) ? 'nearby' : 'none';
+      } else if (/未確認|確認できず|記載なし/.test(text)) {
+        status = 'unknown';
       } else if (detail || feeText) {
         status = 'available';
       }
