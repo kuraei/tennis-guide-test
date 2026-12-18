@@ -1052,7 +1052,7 @@ footer{background:#f1f5f2;padding:20px;text-align:center;color:var(--muted);font
       let status = 'unknown';
       if (/未確認|確認できず|記載なし/.test(text) && !/駐車場あり/.test(text)) {
         status = 'unknown';
-      } else if (/なし|ありません/.test(detail)) {
+      } else if (/駐車場(?:は|が)?なし|駐車場はありません|駐車場がありません/.test(detail)) {
         status = /利用するよう|駐車場を利用/.test(detail) ? 'nearby' : 'none';
       } else if (detail || feeText) {
         status = 'available';
