@@ -1113,12 +1113,9 @@ footer{background:#f1f5f2;padding:20px;text-align:center;color:var(--muted);font
       parkingResults.appendChild(card);
     });
   }
-  if (parkingType) parkingType.addEventListener('change', renderParkingResults);
-  if (parkingArea) parkingArea.addEventListener('change', renderParkingResults);
-  if (parkingKeyword) parkingKeyword.addEventListener('input', renderParkingResults);
   const parkingSearchButton = document.getElementById('parkingSearchButton');
   if (parkingSearchButton) parkingSearchButton.addEventListener('click', renderParkingResults);
-  renderParkingResults();
+  // 初期表示では検索せず、ボタンを押した時だけ結果を表示する
 
   currentPage();
 })();
