@@ -64,11 +64,11 @@ footer{background:#f1f5f2;padding:20px;text-align:center;color:var(--muted);font
         <h2 class="section-title">探し方</h2>
         <div class="quickgrid">
           <a class="quick" href="#parking-search" onclick="return window.showTennisGuidePage('parking-search')"><div class="ico">🚗</div><b>駐車場から探す</b><small>台数・無料／有料など</small></a>
-          <div class="quick"><div class="ico">🎾</div><b>コート種類から探す</b><small>オムニ・ハード・クレー</small></div>
+          <a class="quick" href="#court-type-search" onclick="return window.showTennisGuidePage('court-type-search')"><div class="ico">🎾</div><b>コート種類から探す</b><small>オムニ・ハード・クレーなど</small></a>
           <div class="quick"><div class="ico">💴</div><b>料金から探す</b><small>利用料金・照明料金</small></div>
           <div class="quick"><div class="ico">🌙</div><b>ナイター施設</b><small>夜間利用できる施設</small></div>
         </div>
-        <p class="note">※駐車場から探す機能を利用できます。</p>
+        <p class="note">※駐車場・コート種類から施設を検索できます。</p>
       </section>
       <section class="section">
         <h2 class="section-title">大阪北部のエリア</h2>
@@ -949,6 +949,22 @@ footer{background:#f1f5f2;padding:20px;text-align:center;color:var(--muted);font
   <a class="toplink" href="#top">↑ トップページへ戻る</a><footer>テニスガイド｜大阪北部</footer>
 </section>
 
+<section class="page" id="court-type-search">
+  <div class="pagehead"><div class="brand">🎾 テニスガイド</div><h1>🎾 コート種類から探す</h1><p>コートの種類を選んで、該当するテニスコートを探せます。</p></div>
+  <div class="city-intro"><a class="back" href="#top">‹ トップページに戻る</a><p>各施設ページに掲載しているコート情報から検索します。複数種類のコートがある施設は、それぞれの検索結果に表示されます。</p></div>
+  <main>
+    <section class="section searchbox parking-controls">
+      <div><label for="courtSurface">コートの種類</label><select id="courtSurface"><option value="all">すべての種類</option><option value="omni">砂入り人工芝（オムニ）</option><option value="hard">ハードコート</option><option value="clay">クレーコート</option><option value="green">グリーンサンド</option><option value="other">その他・要確認（全天候型など）</option></select></div>
+      <div><label for="courtArea">エリア</label><select id="courtArea"><option value="all">すべてのエリア</option><option value="ikeda">池田市</option><option value="minoh">箕面市</option><option value="toyonaka">豊中市</option><option value="suita">吹田市</option><option value="ibaraki">茨木市</option><option value="takatsuki">高槻市</option><option value="settsu">摂津市</option><option value="toyono">豊能町</option><option value="shimamoto">島本町</option><option value="yodogawa">淀川河川公園</option></select></div>
+      <div><label for="courtKeyword">施設名で絞り込む</label><input id="courtKeyword" type="search" placeholder="例：夫婦池、萩谷、淀川"></div>
+      <button type="button" class="parking-search-button" id="courtSearchButton">この条件で検索する</button>
+    </section>
+    <p class="parking-count" id="courtCount" aria-live="polite">条件を選んで「この条件で検索する」を押してください。</p>
+    <div id="courtResults"></div>
+    <p class="note">※検索結果は掲載中の施設情報に基づきます。コートの種類や面数は変更される場合があります。利用前に施設の公式案内をご確認ください。</p>
+  </main>
+  <a class="toplink" href="#top">↑ トップページへ戻る</a><footer>テニスガイド｜大阪北部</footer>
+</section>
 </div>
 
 
@@ -1024,6 +1040,78 @@ footer{background:#f1f5f2;padding:20px;text-align:center;color:var(--muted);font
     });
   }
 
+
+
+  // コート種類検索：施設のチップ・設備欄からサーフェスを判定
+  const courtSurface = document.getElementById('courtSurface');
+  const courtArea = document.getElementById('courtArea');
+  const courtKeyword = document.getElementById('courtKeyword');
+  const courtResults = document.getElementById('courtResults');
+  const courtCount = document.getElementById('courtCount');
+
+  function buildCourtTypeRecords() {
+    const records = [];
+    const areaNames = {ikeda:'池田市',minoh:'箕面市',toyonaka:'豊中市',suita:'吹田市',ibaraki:'茨木市',takatsuki:'高槻市',settsu:'摂津市',toyono:'豊能町',shimamoto:'島本町',yodogawa:'淀川河川公園'};
+    document.querySelectorAll('.page .facility, .page article.facility').forEach(function (facility) {
+      const heading = facility.querySelector('h2');
+      if (!heading) return;
+      const chipText = Array.from(facility.querySelectorAll('.chips .chip')).map(function (el) { return el.textContent; }).join(' ');
+      const detailText = Array.from(facility.querySelectorAll('.details dt, .details dd')).map(function (el) { return el.textContent; }).join(' ');
+      const text = chipText + ' ' + detailText;
+      const types = [];
+      if (/砂入り人工芝|オムニ|砂入り芝生/.test(text)) types.push('omni');
+      if (/ハードコート|ハード\s*[0-9０-９]*面/.test(text)) types.push('hard');
+      if (/クレーコート|クレー\s*[0-9０-９]*面/.test(text)) types.push('clay');
+      if (/グリーンサンド/.test(text)) types.push('green');
+      if (!types.length && /全天候型/.test(text)) types.push('other');
+      if (!types.length) return;
+      const page = facility.closest('.page');
+      const area = page ? page.id : '';
+      const surfaceNames = {omni:'砂入り人工芝（オムニ）',hard:'ハードコート',clay:'クレーコート',green:'グリーンサンド',other:'その他・要確認（全天候型）'};
+      records.push({name:heading.textContent.trim(),types:types,labels:types.map(function (type) { return surfaceNames[type]; }),detail:chipText || detailText || 'コート情報',area:area,areaName:areaNames[area] || 'エリア未分類',href:'#'+facility.id});
+    });
+    return records;
+  }
+
+  const courtTypeRecords = buildCourtTypeRecords();
+  function renderCourtTypeResults() {
+    if (!courtResults || !courtSurface || !courtArea || !courtKeyword || !courtCount) return;
+    const type = courtSurface.value;
+    const area = courtArea.value;
+    const keyword = courtKeyword.value.trim().toLowerCase();
+    const filtered = courtTypeRecords.filter(function (item) {
+      return (type === 'all' || item.types.includes(type)) &&
+        (area === 'all' || item.area === area) &&
+        (!keyword || item.name.toLowerCase().includes(keyword));
+    });
+    courtCount.textContent = filtered.length + '施設が見つかりました';
+    courtResults.innerHTML = '';
+    if (!filtered.length) {
+      courtResults.innerHTML = '<div class="parking-empty">条件に合う施設はありません。</div>';
+      return;
+    }
+    filtered.forEach(function (item) {
+      const card = document.createElement('article');
+      card.className = 'parking-result';
+      const tag = document.createElement('span');
+      tag.className = 'parking-tag';
+      tag.textContent = item.labels.join('・');
+      const h = document.createElement('h3');
+      h.textContent = item.name;
+      const p = document.createElement('p');
+      p.textContent = item.areaName + '／' + item.detail;
+      const a = document.createElement('a');
+      a.href = item.href;
+      a.textContent = '施設の詳細を見る ›';
+      card.appendChild(tag);
+      card.appendChild(h);
+      card.appendChild(p);
+      card.appendChild(a);
+      courtResults.appendChild(card);
+    });
+  }
+  const courtSearchButton = document.getElementById('courtSearchButton');
+  if (courtSearchButton) courtSearchButton.addEventListener('click', renderCourtTypeResults);
 
   // 駐車場検索：各施設ページに掲載されている駐車場情報を読み取り、条件で絞り込む
   const parkingType = document.getElementById('parkingType');
