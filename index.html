@@ -1142,11 +1142,16 @@ footer{background:#f1f5f2;padding:20px;text-align:center;color:var(--muted);font
       const heading = facility.querySelector('h2');
       if (!heading) return;
       const chips = Array.from(facility.querySelectorAll('.chips .chip')).map(function (el) { return el.textContent.trim(); });
-      const nightChip = chips.find(function (value) { return /ナイター/.test(value); });
-      if (!nightChip) return;
+      const detailText = Array.from(facility.querySelectorAll('.details dt, .details dd')).map(function (el) { return el.textContent.trim(); }).join(' ');
+      const facilityText = chips.join(' ') + ' ' + detailText + ' ' + facility.textContent;
+      // ナイター・夜間営業・照明設備の明記を対象にする。「照明なし」は除外
+      const positiveNight = chips.find(function (value) {
+        return /ナイター(?:あり|利用可|設備あり|21時まで)|夜間営業あり|夜間照明あり|照明あり/.test(value) && !/照明なし/.test(value);
+      }) || (/ナイター(?:あり|利用可|設備あり|21時まで)|夜間営業あり|夜間照明あり/.test(facilityText) && !/ナイター利用は確認できていません/.test(facilityText) ? '夜間利用・照明設備あり' : '');
+      if (!positiveNight || /夜間照明なし/.test(chips.join(' '))) return;
       const page = facility.closest('.page');
       const area = page ? page.id : '';
-      records.push({name:heading.textContent.trim(),detail:nightChip,area:area,areaName:areaNames[area] || 'エリア未分類',href:'#'+facility.id});
+      records.push({name:heading.textContent.trim(),detail:positiveNight,area:area,areaName:areaNames[area] || 'エリア未分類',href:'#'+facility.id});
     });
     return records;
   }
