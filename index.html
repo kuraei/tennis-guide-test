@@ -992,7 +992,6 @@ footer{background:#f1f5f2;padding:20px;text-align:center;color:var(--muted);font
 
   function showPage(id) {
     const target = document.getElementById(id);
-    if (id === "night-search" && typeof renderNightResults === "function") renderNightResults();
     const targetPage = pages.find(function (page) {
       return page.id === id || (target && page.contains(target));
     });
