@@ -964,8 +964,6 @@ footer{background:#f1f5f2;padding:20px;text-align:center;color:var(--muted);font
   </main>
   <a class="toplink" href="#top">↑ トップページへ戻る</a><footer>テニスガイド｜大阪北部</footer>
 </section>
-</div>
-
 <section class="page" id="night-search">
   <div class="pagehead"><div class="brand">🎾 テニスガイド</div><h1>🌙 ナイター施設</h1><p>夜間利用できるテニスコートを探せます。</p></div>
   <div class="city-intro"><a class="back" href="#top">‹ トップページに戻る</a><p>施設ページの設備情報に「ナイター」の記載がある施設を表示します。</p></div>
@@ -981,6 +979,7 @@ footer{background:#f1f5f2;padding:20px;text-align:center;color:var(--muted);font
   </main>
   <a class="toplink" href="#top">↑ トップページへ戻る</a><footer>テニスガイド｜大阪北部</footer>
 </section>
+</div>
 
 
 
@@ -993,6 +992,7 @@ footer{background:#f1f5f2;padding:20px;text-align:center;color:var(--muted);font
 
   function showPage(id) {
     const target = document.getElementById(id);
+    if (id === "night-search" && typeof renderNightResults === "function") renderNightResults();
     const targetPage = pages.find(function (page) {
       return page.id === id || (target && page.contains(target));
     });
