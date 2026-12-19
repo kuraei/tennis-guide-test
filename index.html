@@ -65,9 +65,9 @@ footer{background:#f1f5f2;padding:20px;text-align:center;color:var(--muted);font
         <div class="quickgrid">
           <a class="quick" href="#parking-search" onclick="return window.showTennisGuidePage('parking-search')"><div class="ico">🚗</div><b>駐車場から探す</b><small>台数・無料／有料など</small></a>
           <a class="quick" href="#court-type-search" onclick="return window.showTennisGuidePage('court-type-search')"><div class="ico">🎾</div><b>コート種類から探す</b><small>オムニ・ハード・クレーなど</small></a>
-          <div class="quick"><div class="ico">🌙</div><b>ナイター施設</b><small>夜間利用できる施設</small></div>
+          <a class="quick" href="#night-search" onclick="return window.showTennisGuidePage('night-search')"><div class="ico">🌙</div><b>ナイター施設</b><small>夜間利用できる施設</small></a>
         </div>
-        <p class="note">※駐車場・コート種類から施設を検索できます。</p>
+        <p class="note">※駐車場・コート種類・ナイター施設から検索できます。</p>
       </section>
       <section class="section">
         <h2 class="section-title">大阪北部のエリア</h2>
@@ -966,6 +966,23 @@ footer{background:#f1f5f2;padding:20px;text-align:center;color:var(--muted);font
 </section>
 </div>
 
+<section class="page" id="night-search">
+  <div class="pagehead"><div class="brand">🎾 テニスガイド</div><h1>🌙 ナイター施設</h1><p>夜間利用できるテニスコートを探せます。</p></div>
+  <div class="city-intro"><a class="back" href="#top">‹ トップページに戻る</a><p>施設ページの設備情報に「ナイター」の記載がある施設を表示します。</p></div>
+  <main>
+    <section class="section searchbox parking-controls">
+      <div><label for="nightArea">エリア</label><select id="nightArea"><option value="all">すべてのエリア</option><option value="ikeda">池田市</option><option value="minoh">箕面市</option><option value="toyonaka">豊中市</option><option value="suita">吹田市</option><option value="ibaraki">茨木市</option><option value="takatsuki">高槻市</option><option value="settsu">摂津市</option><option value="toyono">豊能町</option><option value="shimamoto">島本町</option><option value="yodogawa">淀川河川公園</option></select></div>
+      <div><label for="nightKeyword">施設名で絞り込む</label><input id="nightKeyword" type="search" placeholder="例：夫婦池、くすの木"></div>
+      <button type="button" class="parking-search-button" id="nightSearchButton">この条件で検索する</button>
+    </section>
+    <p class="parking-count" id="nightCount" aria-live="polite" style="display:block!important;font-size:20px!important;font-weight:800!important;line-height:1.5!important;color:#174f3a!important;background:#eaf3ed!important;border:1px solid #c8dfd0!important;border-radius:10px!important;padding:12px 14px!important;margin:18px 0 16px!important;">条件を選んで「この条件で検索する」を押してください。</p>
+    <div id="nightResults"></div>
+    <p class="note">※ナイター設備・利用時間・照明料金は変更される場合があります。利用前に施設の公式案内をご確認ください。</p>
+  </main>
+  <a class="toplink" href="#top">↑ トップページへ戻る</a><footer>テニスガイド｜大阪北部</footer>
+</section>
+
+
 
 
 
@@ -1111,6 +1128,64 @@ footer{background:#f1f5f2;padding:20px;text-align:center;color:var(--muted);font
   }
   const courtSearchButton = document.getElementById('courtSearchButton');
   if (courtSearchButton) courtSearchButton.addEventListener('click', renderCourtTypeResults);
+
+
+  // ナイター施設検索：施設チップにナイター設備・利用可の明記がある施設を抽出
+  const nightArea = document.getElementById('nightArea');
+  const nightKeyword = document.getElementById('nightKeyword');
+  const nightResults = document.getElementById('nightResults');
+  const nightCount = document.getElementById('nightCount');
+  function buildNightRecords() {
+    const records = [];
+    const areaNames = {ikeda:'池田市',minoh:'箕面市',toyonaka:'豊中市',suita:'吹田市',ibaraki:'茨木市',takatsuki:'高槻市',settsu:'摂津市',toyono:'豊能町',shimamoto:'島本町',yodogawa:'淀川河川公園'};
+    document.querySelectorAll('.page .facility, .page article.facility').forEach(function (facility) {
+      const heading = facility.querySelector('h2');
+      if (!heading) return;
+      const chips = Array.from(facility.querySelectorAll('.chips .chip')).map(function (el) { return el.textContent.trim(); });
+      const nightChip = chips.find(function (value) { return /ナイター/.test(value); });
+      if (!nightChip) return;
+      const page = facility.closest('.page');
+      const area = page ? page.id : '';
+      records.push({name:heading.textContent.trim(),detail:nightChip,area:area,areaName:areaNames[area] || 'エリア未分類',href:'#'+facility.id});
+    });
+    return records;
+  }
+  const nightRecords = buildNightRecords();
+  function renderNightResults() {
+    if (!nightArea || !nightKeyword || !nightResults || !nightCount) return;
+    const area = nightArea.value;
+    const keyword = nightKeyword.value.trim().toLowerCase();
+    const filtered = nightRecords.filter(function (item) {
+      return (area === 'all' || item.area === area) && (!keyword || item.name.toLowerCase().includes(keyword));
+    });
+    nightCount.textContent = filtered.length + '施設が見つかりました';
+    nightResults.innerHTML = '';
+    if (!filtered.length) {
+      nightResults.innerHTML = '<div class="parking-empty">条件に合う施設はありません。</div>';
+      return;
+    }
+    filtered.forEach(function (item) {
+      const card = document.createElement('article');
+      card.className = 'parking-result';
+      const tag = document.createElement('span');
+      tag.className = 'parking-tag';
+      tag.textContent = item.detail;
+      const h = document.createElement('h3');
+      h.textContent = item.name;
+      const p = document.createElement('p');
+      p.textContent = item.areaName;
+      const a = document.createElement('a');
+      a.href = item.href;
+      a.textContent = '施設の詳細を見る ›';
+      card.appendChild(tag);
+      card.appendChild(h);
+      card.appendChild(p);
+      card.appendChild(a);
+      nightResults.appendChild(card);
+    });
+  }
+  const nightSearchButton = document.getElementById('nightSearchButton');
+  if (nightSearchButton) nightSearchButton.addEventListener('click', renderNightResults);
 
   // 駐車場検索：各施設ページに掲載されている駐車場情報を読み取り、条件で絞り込む
   const parkingType = document.getElementById('parkingType');
